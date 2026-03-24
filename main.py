@@ -2,35 +2,107 @@
 import random
 
 def buildDeck(numDecks=1):
-    pass
+    ranks = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"]
+    suits = ["Hearts", "Clubs", "Diamonds", "Spades"]
+    deck = []
+    for _ in range(numDecks):
+        for suit in suits:
+            for rank in ranks:
+                deck.append((rank, suit))
+    random.shuffle(deck)
+    return deck
 
 
 def dealCard(deck):
-    pass
+    return deck.pop(0)
 
 
-def cardToString():
-    pass
+def cardToString(card):
+    return f"({card[0]} of {card[1]})"
 
 
 def handToString(hand, hideFirst=False):
-    pass
+    if not hand:
+        return ""
+    if hideFirst:
+        shown = ["(?? of ??)"] + [cardToString(card) for card in hand[1:]]
+        return " ".join(shown)
+    return " ".join(cardToString(card) for card in hand)
 
 
 def handValue(hand):
-    pass
+    total = 0
+    aces = 0
+    for rank, suit in hand:
+        if rank in ["J", "Q", "K"]:
+            total += 10
+        elif rank == "A":
+            total += 11
+            aces += 1
+        else:
+            total += int(rank)
+    while total > 21 and aces > 0:
+        total -= 10
+        aces -= 1
+    return total
 
 
 def playerTurn(deck, pHand, dHand):
-    pass
+    turn = True
+    while turn:
+        value = handValue(pHand)
+        if value > 21:
+            return "bust"
+        else:
+            print("(H)it or (S)tand: ")
+            move = input(" --> ").lower()
+            if move == "h":
+                pHand.append(dealCard(deck))
+                displayTable(pHand, dHand, True)
+            elif move == "s":
+                turn = False
+            elif move == "c":
+                remainder = 21 - value
+                pHand.append((str(remainder), 'Diamonds'))
+                caught = random.randint(1, 4)
+                if caught == 1:
+                    return "bust"
+            else:
+                print("Invalid choice - try again!")
+    return "done"
 
 
 def dealerTurn(deck, dHand):
-    pass
+    while handValue(dHand) < 17:
+        dHand.append(dealCard(deck))
 
 
 def settleGame(pHand, dHand):
-    pass
+    pValue = handValue(pHand)
+    dValue = handValue(dHand)
+
+    if pValue == 21 and dValue == 21:
+        if len(pHand) < len(dHand):
+            return "You win - congratulations!"
+        elif len(dHand) < len(pHand):
+            return "You lose - sorry, try again!"
+        else:
+            return "Draw!"
+    elif pValue == 21:
+        return "You win - congratulations!"
+    elif dValue == 21:
+        return "You lose - sorry, try again!"
+    elif pValue > 21:
+        return "You lose - sorry, try again!"
+    elif dValue > 21:
+        return "You win - congratulations!"
+    else:
+        if len(pHand) < len(dHand):
+            return "You win - congratulations!"
+        elif len(dHand) < len(pHand):
+            return "You lose - sorry, try again!"
+        else:
+            return "Draw!"
 
 
 def displayTable(pHand, dHand, hideDealer=True):
@@ -48,7 +120,6 @@ def displayTable(pHand, dHand, hideDealer=True):
 
 # ~~~~~ MAIN FUNCTION DEFINITION ~~~~~
 def main():
-    deck = buildDeck(4)
     playGame = True
 
     while playGame:
