@@ -56,17 +56,22 @@ def playerTurn(deck, pHand, dHand):
         else:
             print("(H)it or (S)tand: ")
             move = input(" --> ").lower()
-            if move == "h":
+            if move in ["h", "hit"]:
                 pHand.append(dealCard(deck))
                 displayTable(pHand, dHand, True)
-            elif move == "s":
+            elif move in ["s", "stand"]:
                 turn = False
-            elif move == "c":
+            elif move == ["c", "cheat"]:
                 remainder = 21 - value
-                pHand.append((str(remainder), 'Diamonds'))
+                if remainder == 1:
+                    pHand.append(("Ace", "Diamonds"))
+                else:
+                    pHand.append((str(remainder), "Diamonds"))
                 caught = random.randint(1, 4)
                 if caught == 1:
                     return "bust"
+                else:
+                    displayTable(pHand, dHand, True)
             else:
                 print("Invalid choice - try again!")
     return "done"
@@ -81,28 +86,61 @@ def settleGame(pHand, dHand):
     pValue = handValue(pHand)
     dValue = handValue(dHand)
 
-    if pValue == 21 and dValue == 21:
-        if len(pHand) < len(dHand):
-            return "You win - congratulations!"
-        elif len(dHand) < len(pHand):
-            return "You lose - sorry, try again!"
-        else:
-            return "Draw!"
-    elif pValue == 21:
-        return "You win - congratulations!"
-    elif dValue == 21:
-        return "You lose - sorry, try again!"
-    elif pValue > 21:
-        return "You lose - sorry, try again!"
+    outcomes = {"win": f"You win with a score of {pValue}!",
+                "lose": f"You lose - the dealer wins with a score of {dValue}!",
+                "winDraw": f"You tied the dealer with {pValue} but had less cards in hand!",
+                "loseDraw": f" You lose - you tied the dealer with {pValue} but they had fewer cards!",
+                "draw": f"Against all odds, you managed to draw with the dealer!"
+                }
+
+    if pValue > 21:
+        result = "lose"
     elif dValue > 21:
-        return "You win - congratulations!"
+        result = "win"
+
+    elif pValue == 21 and dValue != 21:
+        result = "win"
+    elif dValue == 21 and pValue != 21:
+        result = "lose"
+
+    elif pValue > dValue:
+        result = "win"
+    elif dValue > pValue:
+        result = "lose"
+
+    elif len(pHand) <  len(dHand):
+        result = "winDraw"
+    elif len(dHand) < len(pHand):
+        result = "loseDraw"
     else:
-        if len(pHand) < len(dHand):
-            return "You win - congratulations!"
-        elif len(dHand) < len(pHand):
-            return "You lose - sorry, try again!"
-        else:
-            return "Draw!"
+        result = "draw"
+
+    return outcomes[result]
+
+
+
+    # if pValue == 21 and dValue == 21:
+    #     if len(pHand) < len(dHand):
+    #         return "You win - congratulations!"
+    #     elif len(dHand) < len(pHand):
+    #         return "You lose - sorry, try again!"
+    #     else:
+    #         return "Draw!"
+    # elif pValue == 21:
+    #     return "You win - congratulations!"
+    # elif dValue == 21:
+    #     return "You lose - sorry, try again!"
+    # elif pValue > 21:
+    #     return "You lose - sorry, try again!"
+    # elif dValue > 21:
+    #     return "You win - congratulations!"
+    # else:
+    #     if len(pHand) < len(dHand):
+    #         return "You win - congratulations!"
+    #     elif len(dHand) < len(pHand):
+    #         return "You lose - sorry, try again!"
+    #     else:
+    #         return "Draw!"
 
 
 def displayTable(pHand, dHand, hideDealer=True):
